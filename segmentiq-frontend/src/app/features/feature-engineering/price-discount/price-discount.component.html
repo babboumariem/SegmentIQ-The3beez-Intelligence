@@ -1,0 +1,113 @@
+<div class="fe" style="padding:20px 28px 56px;animation:fi .3s ease both">
+
+
+
+  <!-- ══ SECTION 2: COMPARISON CHARTS ════════════════════════════════════════ -->
+  <div class="section-title">📊 How do segments compare?</div>
+
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="ct">Avg Order Value (AOV) <span class="cs">KWD per order — the bigger the bar, the more they spend</span></div>
+      <canvas #aovCanvas height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="ct">Avg Discount % <span class="cs">per order — close to 0% means customers rarely get discounts</span></div>
+      <canvas #discCanvas height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3: PRICE BANDS ═══════════════════════════════════════════════ -->
+  <div class="section-title">💎 What is the spending tier of our customers?</div>
+
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="ct">Customer Spending Tiers <span class="cs">classified by total lifetime spend</span></div>
+      <div style="display:flex;align-items:center;gap:28px;margin-top:12px">
+        <!-- Canvas donut -->
+        <div style="position:relative;width:160px;height:160px;flex-shrink:0">
+          <canvas #pbDonutCanvas width="160" height="160" style="width:160px;height:160px;display:block"></canvas>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">
+            <div style="font-size:26px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--tx);line-height:1">{{ highPct }}%</div>
+            <div style="font-size:8px;font-weight:700;color:var(--t4);letter-spacing:.1em;text-transform:uppercase">High Value</div>
+          </div>
+        </div>
+        <!-- Bands -->
+        <div style="flex:1;display:flex;flex-direction:column;gap:16px">
+          @for (b of bands; track b.label) {
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="width:12px;height:12px;border-radius:3px" [style.background]="b.color"></div>
+                  <span style="font-size:12px;font-weight:700;color:var(--t2)">{{ b.label }}</span>
+                </div>
+                <div>
+                  <span style="font-size:15px;font-weight:900;font-family:'JetBrains Mono',monospace" [style.color]="b.color">{{ b.pct }}%</span>
+                  <span style="font-size:10px;color:var(--t4);margin-left:5px">({{ b.count | number }})</span>
+                </div>
+              </div>
+              <div style="height:10px;background:var(--bg2);border-radius:5px;overflow:hidden">
+                <div [style.width]="b.pct+'%'" [style.background]="b.color"
+                     style="height:100%;border-radius:5px;transition:width 1.4s cubic-bezier(.22,1,.36,1)"></div>
+              </div>
+            </div>
+          }
+          <div style="padding:10px;background:var(--bg2);border-radius:9px;font-size:10.5px;color:var(--t3)">
+            {{ highPct }}% spend ≥500 KWD ·
+            {{ midPct }}% in mid tier ·
+            {{ lowPct }}% spend &lt;100 KWD
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gross vs Net AOV -->
+    <div class="card">
+      <div class="ct">Gross vs Net AOV <span class="cs">what revenue do we actually keep after discounts?</span></div>
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:20px">
+        @for (s of data.segments(); track s.id) {
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span style="font-size:12px;font-weight:700" [style.color]="s.color">{{ s.icon }} {{ s.name }}</span>
+              <span style="font-size:10px;color:var(--t4)">
+                keeps <strong [style.color]="s.color">{{ getNetAov(s.id) | number:'1.1-1' }} KWD</strong> of
+                {{ data.agg()[s.id].avg_aov | number:'1.1-1' }} KWD
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+              <span style="font-size:9px;color:var(--t4);width:36px">Gross</span>
+              <div style="flex:1;height:9px;background:var(--bg2);border-radius:4px;overflow:hidden">
+                <div [style.width]="getAovPct(s.id)+'%'" [style.background]="s.color+'44'"
+                     style="height:100%;border-radius:4px;transition:width 1.3s ease"></div>
+              </div>
+              <span style="font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;width:44px;text-align:right;color:var(--t3)">
+                {{ data.agg()[s.id].avg_aov | number:'1.0-0' }}
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:9px;color:var(--t4);width:36px">Net</span>
+              <div style="flex:1;height:9px;background:var(--bg2);border-radius:4px;overflow:hidden">
+                <div [style.width]="getNetAovPct(s.id)+'%'" [style.background]="s.color"
+                     style="height:100%;border-radius:4px;transition:width 1.3s ease"></div>
+              </div>
+              <span style="font-size:11px;font-weight:800;font-family:'JetBrains Mono',monospace;width:44px;text-align:right" [style.color]="s.color">
+                {{ getNetAov(s.id) | number:'1.0-0' }}
+              </span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FORMULAS ═══════════════════════════════════════════════════════════ -->
+  <div class="fn-box">
+    <div class="fn-title">📐 Feature Definitions</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fn-item"><code>avg_discount</code><span>Average % discount applied across all orders</span></div>
+      <div class="fn-item"><code>aov</code><span>Total spend ÷ number of orders (avg ticket size in KWD)</span></div>
+      <div class="fn-item"><code>net_aov</code><span>AOV × (1 − discount) — revenue kept after discount</span></div>
+      <div class="fn-item"><code>price_band</code><span>High ≥500 · Mid 100–499 · Low &lt;100 KWD lifetime</span></div>
+    </div>
+  </div>
+
+</div>

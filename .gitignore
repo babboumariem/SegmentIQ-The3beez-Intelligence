@@ -1,0 +1,9 @@
+segmentiq-backend/data/
+*.csv
+node_modules/
+__pycache__/.env 
+.env 
+__pycache__/ 
+*.pyc 
+node_modules/ 
+.angular/ 

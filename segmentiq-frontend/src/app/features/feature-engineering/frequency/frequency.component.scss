@@ -1,0 +1,14 @@
+/* ── Chart cards ────────────────────────────────────── */
+.f52-card { padding: 14px 16px 10px; }
+.f52-ct { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.f52-ct-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.f52-ct-sub { font-size: 9.5px; color: var(--t4); font-style: italic; margin-top: 2px; }
+
+canvas { display: block; width: 100%; }
+
+@media (max-width: 1100px) {
+  .f52-overview { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  .f52-overview, .grid2 { grid-template-columns: 1fr; }
+}

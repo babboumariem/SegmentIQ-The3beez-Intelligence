@@ -1,0 +1,15 @@
+.shell { display: flex; height: 100vh; overflow: hidden; background: var(--bg); }
+    .main-col { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+    .page-content { flex: 1; overflow-y: auto; overflow-x: hidden; }
+    .splash-loader { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 60vh; gap: 16px; }
+    .sl-spinner { width: 40px; height: 40px; border: 3px solid var(--bd); border-top-color: var(--am); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .sl-text { font-size: 13px; color: var(--t4); font-family: 'JetBrains Mono', monospace; }
+    .splash-error { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 60vh; gap: 10px; text-align: center; padding: 32px; }
+    .se-icon  { font-size: 40px; }
+    .se-title { font-size: 18px; font-weight: 800; color: var(--tx); }
+    .se-msg   { font-size: 13px; color: #ef4444; font-family: 'JetBrains Mono', monospace; }
+    .se-hint  { font-size: 12px; color: var(--t4); margin-top: 4px; }
+    .se-hint code { background: var(--bg2); padding: 2px 6px; border-radius: 4px; color: var(--am); }
+    .se-retry { margin-top: 12px; padding: 8px 24px; background: var(--am); color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .se-retry:hover { opacity: .88; }

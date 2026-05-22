@@ -89,7 +89,7 @@
   .pipe-label::after { content:'';flex:1;height:1px;background:var(--bd); }
 
   /* ── two-row container ── */
-  .pipe { display:flex; flex-direction:column; gap:0; }
+  .pipe { display:flex; flex-direction:column; gap:12px; }
 
   .pipe-row {
     display:flex;
@@ -158,18 +158,6 @@
   .pstep-title { font-size:14px; font-weight:800; line-height:1.25; color:var(--tx); letter-spacing:-.02em; }
   .pstep-sub   { font-size:11.5px; font-weight:500; color:var(--t3); line-height:1.4; }
 
-  /* ── snake connector row-1 → row-2 ── */
-  .pipe-snake {
-    height:40px;
-    position:relative;
-    display:flex; align-items:center; justify-content:flex-end;
-  }
-  .pipe-snake svg {
-    position:absolute; right:0; top:0;
-    width:calc(25% + 2px);
-    height:100%;
-    overflow:visible;
-  }
 
   /* ══ PCA SCATTER — full redesign ══ */
 

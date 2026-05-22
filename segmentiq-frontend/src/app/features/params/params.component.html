@@ -41,14 +41,6 @@
         </div>
         <div class="ph-stat-div"></div>
         <div class="ph-stat">
-          <div class="ph-stat-val">{{ insight().inertia }}</div>
-          <div class="ph-stat-label">Inertia (K={{ selectedK() }})</div>
-          <div class="ph-stat-bar">
-            <div class="ph-stat-bar-fill" [style.width.%]="(insight().inertia / 185) * 100" [style.background]="insight().labelColor"></div>
-          </div>
-        </div>
-        <div class="ph-stat-div"></div>
-        <div class="ph-stat">
           <div class="ph-stat-val--chip" [style.color]="insight().labelColor" [style.background]="insight().labelColor + '1a'">{{ insight().label }}</div>
           <div class="ph-stat-label">Selection Quality</div>
           <div class="ph-stat-sil">
@@ -249,36 +241,6 @@
 
         <div class="apply-body">
           <div class="pinfo-chips">
-            <div class="pinfo-chip pinfo-chip--accent">
-              <div class="pinfo-chip-inner">
-                <span class="pinfo-chip-label">Clusters</span>
-                <span class="pinfo-chip-val">{{ selectedK() }}</span>
-              </div>
-            </div>
-            <div class="pinfo-chip">
-              <div class="pinfo-chip-inner">
-                <span class="pinfo-chip-label">Features</span>
-                <span class="pinfo-chip-val">{{ data.featureImportance().length || 10 }}</span>
-              </div>
-            </div>
-            <div class="pinfo-chip">
-              <div class="pinfo-chip-inner">
-                <span class="pinfo-chip-label">random_state</span>
-                <span class="pinfo-chip-val">42</span>
-              </div>
-            </div>
-            <div class="pinfo-chip">
-              <div class="pinfo-chip-inner">
-                <span class="pinfo-chip-label">scaler</span>
-                <span class="pinfo-chip-val">Standard</span>
-              </div>
-            </div>
-            <div class="pinfo-chip">
-              <div class="pinfo-chip-inner">
-                <span class="pinfo-chip-label">n_init</span>
-                <span class="pinfo-chip-val">10 runs</span>
-              </div>
-            </div>
             @if (selectedK() !== currentK()) {
               <div class="pinfo-chip pinfo-chip--warn">
                 <div class="pinfo-chip-inner">

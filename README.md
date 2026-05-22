@@ -127,7 +127,7 @@ Application disponible sur : http://localhost:4200
 1. **Raw Data**              — 11 fichiers CSV The3B
 2. **Data Cleaning**         — Suppression doublons, nulls, conversion types (`clean_data.py`)
 3. **Feature Engineering**   — RFM, spend_velocity, AOV, CLV slope, diversity (10 features)
-4. **Data Preprocessing**    — Winsorisation P1/P99 + **RobustScaler** (médiane + IQR)
+4. **Data Preprocessing**    — Winsorisation P1/P99 + **StandardScaler** (moyenne=0, écart-type=1)
 5. **K-Means Clustering**    — fit_predict, K=4, n_init=10, random_state=42
 6. **Customer Segmentation** — Remap clusters par dépense décroissante → labels métier
 7. **PCA Visualization**     — PCA 2D APRÈS K-Means (visualisation uniquement)

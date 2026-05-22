@@ -7,3 +7,5 @@ __pycache__/
 *.pyc 
 node_modules/ 
 .angular/ 
+src/environments/environment.ts 
+src/environments/environment.prod.ts 

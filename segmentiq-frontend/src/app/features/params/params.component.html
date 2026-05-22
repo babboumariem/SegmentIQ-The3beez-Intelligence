@@ -41,6 +41,14 @@
         </div>
         <div class="ph-stat-div"></div>
         <div class="ph-stat">
+          <div class="ph-stat-val">{{ insight().inertia }}</div>
+          <div class="ph-stat-label">Inertia (K={{ selectedK() }})</div>
+          <div class="ph-stat-bar">
+            <div class="ph-stat-bar-fill" [style.width.%]="(insight().inertia / 185) * 100" [style.background]="insight().labelColor"></div>
+          </div>
+        </div>
+        <div class="ph-stat-div"></div>
+        <div class="ph-stat">
           <div class="ph-stat-val--chip" [style.color]="insight().labelColor" [style.background]="insight().labelColor + '1a'">{{ insight().label }}</div>
           <div class="ph-stat-label">Selection Quality</div>
           <div class="ph-stat-sil">
@@ -240,16 +248,7 @@
         </div>
 
         <div class="apply-body">
-          <div class="pinfo-chips">
-            @if (selectedK() !== currentK()) {
-              <div class="pinfo-chip pinfo-chip--warn">
-                <div class="pinfo-chip-inner">
-                  <span class="pinfo-chip-label">Active model</span>
-                  <span class="pinfo-chip-val">K={{ currentK() }} → {{ selectedK() }}</span>
-                </div>
-              </div>
-            }
-          </div>
+
 
           @if (status() === 'loading') {
             <div class="progress-block">
@@ -274,10 +273,10 @@
               <span class="btn-spinner"></span>
               <span>Retraining K={{ selectedK() }}…</span>
             } @else if (selectedK() !== currentK()) {
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
               <span>Apply K = {{ selectedK() }}</span>
             } @else {
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               <span>Re-apply K = {{ selectedK() }}</span>
             }
           </button>

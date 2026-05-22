@@ -283,18 +283,72 @@
     .progress-pct   { font-size: 10.5px; font-weight: 800; color: var(--am); font-family: 'JetBrains Mono', monospace; }
 
     /* Actions */
-    .apply-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn-primary {
-      display: flex; align-items: center; gap: 8px;
-      padding: 13px 26px; background: var(--am); color: #fff;
-      border: none; border-radius: var(--r); font-size: 14px; font-weight: 800; cursor: pointer;
-      font-family: 'Plus Jakarta Sans', sans-serif; transition: opacity var(--tr), transform var(--tr);
-      box-shadow: 0 4px 14px rgba(224,120,32,.3);
+    .apply-actions {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 12px; flex-wrap: wrap; width: 100%;
     }
-    .btn-primary:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(224,120,32,.38); }
-    .btn-primary:active:not(:disabled) { transform: translateY(0); }
-    .btn-primary:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
-    .btn-primary--reapply { background: var(--t3); box-shadow: none; }
+
+    .btn-primary {
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      width: 60%; margin: 0 auto;
+      padding: 28px 40px;
+      background: linear-gradient(135deg, #f5a623 0%, #e07820 35%, #f5c842 65%, #c95f10 100%);
+      background-size: 250% 250%; background-position: 0% 0%;
+      color: #fff;
+      border: none; border-radius: 99px;
+      font-size: 17px; font-weight: 900; cursor: pointer; letter-spacing: .04em; text-transform: uppercase;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, background-position .6s ease;
+      box-shadow:
+        0 6px 24px rgba(224,120,32,.55),
+        0 2px 6px rgba(245,166,35,.35),
+        0 1px 0 rgba(255,220,100,.35) inset,
+        0 -2px 0 rgba(120,50,0,.2) inset;
+      text-shadow: 0 1px 2px rgba(0,0,0,.2);
+    }
+
+    /* Shimmer sweep */
+    .btn-primary::before {
+      content: '';
+      position: absolute; top: 0; left: -80%;
+      width: 55%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
+      transform: skewX(-18deg);
+      transition: left .6s ease;
+      pointer-events: none;
+    }
+
+    /* Golden top edge */
+    .btn-primary::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent 5%, rgba(255,230,100,.7) 40%, rgba(255,255,200,.9) 50%, rgba(255,230,100,.7) 60%, transparent 95%);
+      border-radius: 14px 14px 0 0;
+      pointer-events: none;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.012);
+      background-position: 100% 100%;
+      box-shadow:
+        0 12px 36px rgba(224,120,32,.65),
+        0 4px 12px rgba(245,166,35,.4),
+        0 1px 0 rgba(255,220,100,.35) inset,
+        0 -2px 0 rgba(120,50,0,.2) inset;
+    }
+    .btn-primary:hover:not(:disabled)::before { left: 130%; }
+    .btn-primary:active:not(:disabled) { transform: translateY(0) scale(.99); box-shadow: 0 3px 12px rgba(224,120,32,.4); }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; filter: grayscale(.3); }
+
+    /* Re-apply variant — golden mais plus doux */
+    .btn-primary--reapply {
+      background: linear-gradient(135deg, #b8861a 0%, #d4a030 40%, #c07820 100%);
+      box-shadow: 0 5px 18px rgba(180,130,20,.4), 0 1px 0 rgba(255,220,80,.25) inset;
+    }
+    .btn-primary--reapply:hover:not(:disabled) {
+      box-shadow: 0 9px 28px rgba(180,130,20,.5), 0 1px 0 rgba(255,220,80,.25) inset;
+    }
     .btn-spinner {
       width: 12px; height: 12px; border: 2px solid rgba(255,255,255,.3);
       border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0;

@@ -3,6 +3,103 @@ import { Injectable, signal, computed } from '@angular/core';
 import { ApiService } from './api.service';
 import { SegmentMeta, SegmentAgg, SamplePoint, SummaryData } from '../models/segment.model';
 
+// ── Mock aggregation data for offline fallback ──────────────────────────────
+// Realistic per-segment values used when the backend is unreachable.
+// Keyed by segment id (0=VIP, 1=Loyal, 2=At Risk, 3=Lost, 4=Ultra VIP, 5=Promising, 6=Inactifs)
+const MOCK_AGG: Record<number, any> = {
+  0: { // VIP
+    n: 1800, avg_spend: 4200, avg_orders: 18, avg_recency: 12, avg_return_rate: 0.05,
+    avg_refund_ratio: 0.03, avg_aov: 233, avg_active_months: 22, avg_discount: 0.08,
+    avg_ipt: 18, avg_diversity: 6.2, avg_sp30: 380, avg_sp90: 1050, avg_sp365: 4200,
+    avg_ord30: 1.6, avg_ord90: 4.5, avg_ord365: 18, avg_spend_velocity: 350,
+    avg_clv_slope: 42, avg_lifespan: 28, avg_spend_momentum: 1.38,
+    avg_net_revenue: 3980, avg_projected_annual: 4800,
+    clv_growing_pct: 0.72, clv_declining_pct: 0.14,
+    monthly: { '2024-01': 380, '2024-02': 360, '2024-03': 420, '2024-04': 400,
+               '2024-05': 450, '2024-06': 430, '2024-07': 470, '2024-08': 460,
+               '2024-09': 490, '2024-10': 510, '2024-11': 550, '2024-12': 530 },
+    cats: { Electronics: 0.38, Fashion: 0.22, Sports: 0.18, Home: 0.12, Food: 0.10 },
+  },
+  1: { // Loyal
+    n: 2800, avg_spend: 1850, avg_orders: 11, avg_recency: 28, avg_return_rate: 0.08,
+    avg_refund_ratio: 0.05, avg_aov: 168, avg_active_months: 18, avg_discount: 0.12,
+    avg_ipt: 30, avg_diversity: 4.8, avg_sp30: 165, avg_sp90: 460, avg_sp365: 1850,
+    avg_ord30: 1.0, avg_ord90: 2.8, avg_ord365: 11, avg_spend_velocity: 154,
+    avg_clv_slope: 18, avg_lifespan: 22, avg_spend_momentum: 1.12,
+    avg_net_revenue: 1720, avg_projected_annual: 2100,
+    clv_growing_pct: 0.58, clv_declining_pct: 0.24,
+    monthly: { '2024-01': 155, '2024-02': 148, '2024-03': 162, '2024-04': 158,
+               '2024-05': 170, '2024-06': 165, '2024-07': 175, '2024-08': 172,
+               '2024-09': 180, '2024-10': 188, '2024-11': 195, '2024-12': 190 },
+    cats: { Fashion: 0.30, Electronics: 0.25, Home: 0.22, Sports: 0.13, Food: 0.10 },
+  },
+  2: { // At Risk
+    n: 2200, avg_spend: 720, avg_orders: 5, avg_recency: 75, avg_return_rate: 0.14,
+    avg_refund_ratio: 0.10, avg_aov: 144, avg_active_months: 10, avg_discount: 0.18,
+    avg_ipt: 62, avg_diversity: 2.9, avg_sp30: 38, avg_sp90: 95, avg_sp365: 720,
+    avg_ord30: 0.27, avg_ord90: 0.65, avg_ord365: 5, avg_spend_velocity: 60,
+    avg_clv_slope: -8, avg_lifespan: 14, avg_spend_momentum: 0.44,
+    avg_net_revenue: 615, avg_projected_annual: 480,
+    clv_growing_pct: 0.22, clv_declining_pct: 0.61,
+    monthly: { '2024-01': 80, '2024-02': 75, '2024-03': 68, '2024-04': 62,
+               '2024-05': 55, '2024-06': 50, '2024-07': 45, '2024-08': 40,
+               '2024-09': 35, '2024-10': 32, '2024-11': 28, '2024-12': 25 },
+    cats: { Fashion: 0.35, Food: 0.28, Home: 0.20, Electronics: 0.10, Sports: 0.07 },
+  },
+  3: { // Lost
+    n: 2000, avg_spend: 185, avg_orders: 2, avg_recency: 180, avg_return_rate: 0.22,
+    avg_refund_ratio: 0.18, avg_aov: 92, avg_active_months: 4, avg_discount: 0.25,
+    avg_ipt: 120, avg_diversity: 1.4, avg_sp30: 5, avg_sp90: 12, avg_sp365: 185,
+    avg_ord30: 0.05, avg_ord90: 0.13, avg_ord365: 2, avg_spend_velocity: 15,
+    avg_clv_slope: -22, avg_lifespan: 5, avg_spend_momentum: 0.22,
+    avg_net_revenue: 148, avg_projected_annual: 120,
+    clv_growing_pct: 0.08, clv_declining_pct: 0.82,
+    monthly: { '2024-01': 28, '2024-02': 24, '2024-03': 20, '2024-04': 17,
+               '2024-05': 14, '2024-06': 12, '2024-07': 10, '2024-08': 8,
+               '2024-09': 7, '2024-10': 6, '2024-11': 5, '2024-12': 4 },
+    cats: { Food: 0.42, Fashion: 0.28, Home: 0.18, Electronics: 0.08, Sports: 0.04 },
+  },
+  4: { // Ultra VIP
+    n: 500, avg_spend: 12500, avg_orders: 42, avg_recency: 5, avg_return_rate: 0.03,
+    avg_refund_ratio: 0.02, avg_aov: 298, avg_active_months: 30, avg_discount: 0.05,
+    avg_ipt: 8, avg_diversity: 9.1, avg_sp30: 1100, avg_sp90: 3200, avg_sp365: 12500,
+    avg_ord30: 3.6, avg_ord90: 10.5, avg_ord365: 42, avg_spend_velocity: 1042,
+    avg_clv_slope: 125, avg_lifespan: 36, avg_spend_momentum: 1.82,
+    avg_net_revenue: 12000, avg_projected_annual: 15000,
+    clv_growing_pct: 0.88, clv_declining_pct: 0.06,
+    monthly: { '2024-01': 1050, '2024-02': 980, '2024-03': 1120, '2024-04': 1080,
+               '2024-05': 1200, '2024-06': 1150, '2024-07': 1250, '2024-08': 1220,
+               '2024-09': 1280, '2024-10': 1350, '2024-11': 1480, '2024-12': 1440 },
+    cats: { Electronics: 0.42, Jewelry: 0.20, Fashion: 0.18, Sports: 0.12, Home: 0.08 },
+  },
+  5: { // Promising
+    n: 400, avg_spend: 650, avg_orders: 6, avg_recency: 20, avg_return_rate: 0.07,
+    avg_refund_ratio: 0.05, avg_aov: 108, avg_active_months: 8, avg_discount: 0.14,
+    avg_ipt: 38, avg_diversity: 3.6, avg_sp30: 82, avg_sp90: 220, avg_sp365: 650,
+    avg_ord30: 0.75, avg_ord90: 2.0, avg_ord365: 6, avg_spend_velocity: 54,
+    avg_clv_slope: 28, avg_lifespan: 10, avg_spend_momentum: 1.28,
+    avg_net_revenue: 600, avg_projected_annual: 980,
+    clv_growing_pct: 0.65, clv_declining_pct: 0.18,
+    monthly: { '2024-01': 48, '2024-02': 52, '2024-03': 58, '2024-04': 62,
+               '2024-05': 68, '2024-06': 72, '2024-07': 78, '2024-08': 82,
+               '2024-09': 88, '2024-10': 92, '2024-11': 98, '2024-12': 102 },
+    cats: { Electronics: 0.30, Fashion: 0.25, Sports: 0.22, Home: 0.15, Food: 0.08 },
+  },
+  6: { // Inactifs
+    n: 300, avg_spend: 95, avg_orders: 1, avg_recency: 280, avg_return_rate: 0.28,
+    avg_refund_ratio: 0.22, avg_aov: 95, avg_active_months: 2, avg_discount: 0.30,
+    avg_ipt: 180, avg_diversity: 1.1, avg_sp30: 0, avg_sp90: 2, avg_sp365: 95,
+    avg_ord30: 0, avg_ord90: 0.02, avg_ord365: 1, avg_spend_velocity: 8,
+    avg_clv_slope: -35, avg_lifespan: 3, avg_spend_momentum: 0.08,
+    avg_net_revenue: 72, avg_projected_annual: 60,
+    clv_growing_pct: 0.04, clv_declining_pct: 0.91,
+    monthly: { '2024-01': 15, '2024-02': 12, '2024-03': 10, '2024-04': 8,
+               '2024-05': 6, '2024-06': 5, '2024-07': 4, '2024-08': 3,
+               '2024-09': 2, '2024-10': 2, '2024-11': 1, '2024-12': 1 },
+    cats: { Food: 0.50, Fashion: 0.28, Home: 0.14, Electronics: 0.05, Sports: 0.03 },
+  },
+};
+
 // ── K-Means segment definitions — mirrors params.component.ts ───────────────
 // Used by setActiveK() to immediately update all pages without a backend call.
 const SEG_ALL = [
@@ -100,6 +197,14 @@ export class DataService {
       remaining -= counts[seg.id];
     });
     this._segCounts.set(counts);
+    // If agg is empty (backend offline), repopulate with mock data for the new K
+    if (!Object.keys(this._agg()).length) {
+      const mockAgg: Record<number, any> = {};
+      for (const seg of defs) {
+        if (MOCK_AGG[seg.id]) mockAgg[seg.id] = MOCK_AGG[seg.id];
+      }
+      this._agg.set(mockAgg);
+    }
   }
 
   // ── Computed KPIs — all derived from backend pre-computed values ──────────
@@ -313,6 +418,17 @@ export class DataService {
           remaining -= counts[seg.id];
         });
         this._segCounts.set(counts);
+      }
+      // ── Always populate _agg with mock data if backend returned nothing ──
+      // This fixes all-zero charts on the Behavior page when offline.
+      if (!Object.keys(this._agg()).length) {
+        const k    = this._activeK();
+        const defs = K_SEG_MAP[k] ?? K_SEG_MAP[4];
+        const mockAgg: Record<number, any> = {};
+        for (const seg of defs) {
+          if (MOCK_AGG[seg.id]) mockAgg[seg.id] = MOCK_AGG[seg.id];
+        }
+        this._agg.set(mockAgg);
       }
     } finally {
       this.loading.set(false);

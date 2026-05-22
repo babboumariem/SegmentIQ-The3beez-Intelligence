@@ -24,7 +24,6 @@ export class BehaviorComponent implements AfterViewInit {
   @ViewChildren('iptCanvas')    iptC!:  QueryList<ElementRef<HTMLCanvasElement>>;
   @ViewChildren('projCanvas')   projC!: QueryList<ElementRef<HTMLCanvasElement>>;
   @ViewChildren('lifeCanvas')   lifeC!: QueryList<ElementRef<HTMLCanvasElement>>;
-  @ViewChildren('momCanvas')    momC!:  QueryList<ElementRef<HTMLCanvasElement>>;
 
   kpis:      any[] = [];
   segLegend: any[] = [];
@@ -192,11 +191,7 @@ export class BehaviorComponent implements AfterViewInit {
       colors, names, false, ' mo',
     );
 
-    this.drawBar(
-      this.momC.first?.nativeElement,
-      segs.map(s => (agg[s.id] as any)?.avg_spend_momentum ?? 0),
-      colors, names, false, '×',
-    );
+
   }
 
   private setupCanvas(

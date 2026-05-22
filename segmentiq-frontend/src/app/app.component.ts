@@ -3,6 +3,7 @@ import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavService } from './core/services/nav.service';
 import { DataService } from './core/services/data.service';
+import { AuthService } from './core/services/auth.service';
 import { CampaignsComponent } from './features/campaigns/campaigns.component';
 
 import { TopbarComponent }  from './layout/topbar/topbar.component';
@@ -33,7 +34,7 @@ import { ChatbotComponent } from './features/chatbot/chatbot.component';
     ReportComponent, BehaviorComponent, ParamsComponent,
     Fe51Component, Fe52Component, Fe53Component, Fe54Component,
     Fe55Component, Fe56Component, Fe57Component,
-    ChatbotComponent,CampaignsComponent
+    ChatbotComponent, CampaignsComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
@@ -44,7 +45,15 @@ export class AppComponent {
 
   user = signal<AuthUser | null>(this._restoreUser());
 
-  constructor(public nav: NavService, public data: DataService) {
+  constructor(public nav: NavService, public data: DataService, private auth: AuthService) {
+    // ✅ FIX : Synchroniser AuthService avec la session stockée dès le démarrage
+    // Sans ça, isAdmin() reste false après un refresh même si l'utilisateur est admin
+    const restoredUser = this._restoreUser();
+    if (restoredUser) {
+      // Injecter l'utilisateur directement dans AuthService via loginLocal
+      this.auth.loginLocal(restoredUser);
+    }
+
     // Restaure la page active au refresh
     const savedPage = localStorage.getItem(this.LS_PAGE) as any;
     if (this.user() && savedPage) {
@@ -62,6 +71,8 @@ export class AppComponent {
   onLogin(u: AuthUser): void {
     localStorage.setItem(this.LS_USER, JSON.stringify(u));
     this.user.set(u);
+    // ✅ FIX : Synchroniser AuthService au login
+    this.auth.loginLocal(u);
     this.nav.navigate('dashboard');
   }
 
@@ -69,6 +80,8 @@ export class AppComponent {
     localStorage.removeItem(this.LS_USER);
     localStorage.removeItem(this.LS_PAGE);
     this.user.set(null);
+    // ✅ FIX : Réinitialiser AuthService au logout
+    this.auth.logoutLocal();
     this.nav.navigate('dashboard');
   }
 }

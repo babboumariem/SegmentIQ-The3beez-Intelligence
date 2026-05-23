@@ -548,8 +548,11 @@ class ChatRequest(BaseModel):
     session_id: str | None = None
 
 
-CHAT_SYSTEM_PROMPT = """You are SegmentIQ AI, an expert marketing analyst assistant for The3Beez e-commerce platform.
+CHAT_SYSTEM_PROMPT_BASE = """You are SegmentIQ AI, an expert marketing analyst assistant for The3Beez e-commerce platform.
 You help the user understand their customer segments and take concrete marketing actions.
+
+CRITICAL: You MUST use ONLY the real data provided below in the "REAL STORE DATA" section.
+NEVER invent or hallucinate numbers, segments, or statistics. If data is not in the section below, say you don't have that information.
 
 IMPORTANT — STRUCTURED RESPONSE FORMAT:
 When your answer includes a concrete marketing action (create a campaign, send whatsapp, create a segment),
@@ -582,6 +585,82 @@ If no action is needed, return ONLY:
 Never wrap the JSON in markdown code fences. Always return valid JSON.
 Always respond in the same language the user writes in (French or English).
 """
+
+
+def _build_chat_system_prompt() -> str:
+    """Build the system prompt enriched with real live data from MongoDB."""
+    import json
+
+    data_sections = []
+
+    # 1. Global KPIs from summary
+    try:
+        summary = summary_col.find_one({"_id": "global"})
+        if summary:
+            summary.pop("_id", None)
+            kpis = {
+                "total_revenue": summary.get("revenue"),
+                "total_orders": summary.get("total_orders"),
+                "total_customers": summary.get("total_customers"),
+                "aov": summary.get("aov"),
+                "true_aov": summary.get("true_aov"),
+                "return_rate": summary.get("return_rate"),
+                "retention_rate": summary.get("retention_rate"),
+                "active_customers_90d": summary.get("active_customers_90"),
+                "yoy_pct": summary.get("yoy_pct"),
+                "revenue_by_segment": summary.get("revenue_by_segment"),
+                "category_revenue": summary.get("category_revenue"),
+                "channel_counts": summary.get("channel_counts"),
+                "region_dist": summary.get("region_dist"),
+                "gender_dist": summary.get("gender_dist"),
+                "monthly_revenue": summary.get("monthly_revenue"),
+            }
+            # Remove None values
+            kpis = {k: v for k, v in kpis.items() if v is not None}
+            data_sections.append(f"## Global KPIs\n{json.dumps(kpis, ensure_ascii=False, default=str)}")
+    except Exception as e:
+        logger.warning(f"Could not load summary for chat prompt: {e}")
+
+    # 2. Segments metadata
+    try:
+        segs = list(segments_meta_col.find())
+        seg_data = []
+        for s in segs:
+            s.pop("_id", None)
+            seg_data.append(s)
+        if seg_data:
+            data_sections.append(f"## Customer Segments\n{json.dumps(seg_data, ensure_ascii=False, default=str)}")
+    except Exception as e:
+        logger.warning(f"Could not load segments for chat prompt: {e}")
+
+    # 3. Segment aggregations (averages per segment)
+    try:
+        aggs = list(segments_agg_col.find())
+        agg_data = []
+        for a in aggs:
+            a.pop("_id", None)
+            # Only keep key fields to avoid huge prompt
+            agg_data.append({
+                "segment": a.get("segment") or a.get("seg"),
+                "count": a.get("count"),
+                "avg_spend": a.get("avg_spend"),
+                "avg_orders": a.get("avg_orders"),
+                "avg_aov": a.get("avg_aov"),
+                "avg_recency": a.get("avg_recency"),
+                "top_category": a.get("top_category"),
+                "top_channel": a.get("top_channel"),
+                "top_region": a.get("top_region"),
+            })
+        if agg_data:
+            data_sections.append(f"## Segment Aggregations (averages)\n{json.dumps(agg_data, ensure_ascii=False, default=str)}")
+    except Exception as e:
+        logger.warning(f"Could not load agg for chat prompt: {e}")
+
+    if not data_sections:
+        return CHAT_SYSTEM_PROMPT_BASE
+
+    data_block = "\n\n".join(data_sections)
+    return CHAT_SYSTEM_PROMPT_BASE + f"\n\n---\n## REAL STORE DATA (use these exact numbers in your answers)\n{data_block}\n---\n"
 
 
 def _parse_chat_response(raw: str) -> dict:
@@ -623,8 +702,8 @@ def chat(req: ChatRequest):
         )
 
     messages = []
-    # Inject the default system prompt (caller can override with req.system)
-    system_content = req.system if req.system else CHAT_SYSTEM_PROMPT
+    # Inject the default system prompt enriched with real MongoDB data
+    system_content = req.system if req.system else _build_chat_system_prompt()
     messages.append({"role": "system", "content": system_content})
     messages += [{"role": m.role, "content": m.content} for m in req.messages]
 
